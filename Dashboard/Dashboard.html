@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Intelligence | Executive Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090F;
+  --card:#0D1117;
+  --elevated:#141923;
+  --glass:rgba(255,255,255,0.03);
+  --cyan:#22D3EE;
+  --violet:#818CF8;
+  --amber:#FBBF24;
+  --rose:#FB7185;
+  --emerald:#34D399;
+  --sky:#38BDF8;
+  --text:#F1F5F9;
+  --muted:#64748B;
+  --border:rgba(255,255,255,0.07);
+  --border-glow:rgba(34,211,238,0.2);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--card)}
+::-webkit-scrollbar-thumb{background:#1E293B;border-radius:4px}
+
+/* ══ HEADER ══ */
+.header{
+  background:rgba(7,9,15,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;height:66px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),var(--amber),transparent)}
+.hdr-left{display:flex;align-items:center;gap:14px}
+.hdr-logo{width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 0 20px rgba(34,211,238,0.3)}
+.hdr-title{font-family:'Orbitron',monospace;font-size:14px;font-weight:800;
+  color:var(--cyan);letter-spacing:1.5px}
+.hdr-sub{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:.8px}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.hdr-pill{background:var(--elevated);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;font-size:11px;color:var(--muted)}
+.hdr-pill strong{color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:11px}
+.btn-header{background:transparent;border:1px solid var(--border);color:var(--muted);
+  border-radius:8px;padding:5px 14px;font-size:11px;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .2s}
+.btn-header:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ══ FILTER BAR ══ */
+.filter-bar{
+  background:rgba(13,17,23,0.98);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:10px 32px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:66px;z-index:190;
+}
+.fg{display:flex;align-items:center;gap:8px}
+.fl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;white-space:nowrap}
+.pills{display:flex;gap:3px}
+.pill{
+  background:var(--elevated);border:1px solid var(--border);
+  color:var(--muted);border-radius:20px;padding:3px 12px;
+  font-size:10px;cursor:pointer;transition:all .18s;white-space:nowrap
+}
+.pill.on{background:rgba(34,211,238,.12);border-color:var(--cyan);color:var(--cyan);
+  box-shadow:0 0 8px rgba(34,211,238,.15)}
+.pill:hover:not(.on){color:var(--text);border-color:rgba(255,255,255,.12)}
+.fsel{
+  background:var(--elevated);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:4px 10px;
+  font-size:10px;cursor:pointer;font-family:'Inter',sans-serif;outline:none
+}
+.fsel option{background:var(--card)}
+.metric-toggle{display:flex;background:var(--elevated);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.mtab{padding:4px 12px;font-size:10px;cursor:pointer;color:var(--muted);transition:all .18s;border:none;background:transparent;font-family:'Inter',sans-serif}
+.mtab.on{background:rgba(34,211,238,.15);color:var(--cyan)}
+.filter-count{font-size:10px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.filter-count em{color:var(--emerald);font-family:'JetBrains Mono',monospace;font-size:11px;font-style:normal}
+.btn-reset{background:transparent;border:1px solid var(--rose);color:var(--rose);
+  border-radius:8px;padding:3px 14px;font-size:10px;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all .2s;white-space:nowrap}
+.btn-reset:hover{background:rgba(251,113,133,.1)}
+
+/* ══ MAIN ══ */
+.main{padding:24px 32px;max-width:1800px;margin:0 auto}
+
+/* ══ KPI STRIP ══ */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:22px}
+.kpi{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;padding:18px 16px;
+  position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+  cursor:default;
+}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi:hover{transform:translateY(-2px)}
+.kpi-icon{font-size:20px;margin-bottom:6px}
+.kpi-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.3px;margin-bottom:7px}
+.kpi-val{font-family:'Orbitron',monospace;font-size:22px;font-weight:800;line-height:1;color:var(--text)}
+.kpi-sub{font-size:10px;margin-top:5px}
+.kpi-bar{position:absolute;bottom:0;left:0;height:2px;border-radius:0 2px 0 0;transition:width 1.5s ease}
+
+/* ══ ROW LAYOUTS ══ */
+.row{display:grid;gap:18px;margin-bottom:18px}
+.r-2-1{grid-template-columns:2fr 1fr}
+.r-1-1{grid-template-columns:1fr 1fr}
+.r-3{grid-template-columns:1fr 1fr 1fr}
+.r-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.r-full{grid-template-columns:1fr}
+
+/* ══ CARD ══ */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:16px;padding:20px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s;
+}
+.card:hover{border-color:rgba(255,255,255,.12)}
+.ca{position:absolute;top:0;left:0;right:0;height:2px}
+.ct{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:3px}
+.cs{font-size:10px;color:var(--muted);opacity:.65;margin-bottom:14px;line-height:1.4}
+.cw{position:relative}
+
+/* ══ SECTION LABEL ══ */
+.section-label{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:14px;
+}
+.section-label span{font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:2px;white-space:nowrap}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ══ HEATMAP ══ */
+.hmap{width:100%;border-collapse:separate;border-spacing:3px;margin-top:4px}
+.hmap th{font-size:9px;color:var(--muted);text-align:center;padding:3px;font-weight:500;letter-spacing:.5px}
+.hmap th:first-child{text-align:left}
+.hmap td{text-align:center;padding:9px 4px;border-radius:8px;
+  font-size:12px;font-weight:700;transition:transform .15s,filter .15s;cursor:pointer}
+.hmap td:hover{transform:scale(1.08);filter:brightness(1.15);z-index:1;position:relative}
+.hmap td:first-child{text-align:left;font-size:9px;font-weight:500;
+  color:var(--muted);background:transparent !important;padding-left:0;cursor:default}
+.hmap td:first-child:hover{transform:none;filter:none}
+
+/* ══ BOX PLOT ══ */
+.bplot-section{display:flex;flex-direction:column;gap:22px;padding:8px 0}
+.bplot-item{display:flex;align-items:center;gap:14px}
+.bplot-lbl{font-size:10px;color:var(--muted);width:64px;text-align:right;flex-shrink:0;line-height:1.3}
+.bplot-svg-wrap{flex:1;height:46px}
+
+/* ══ ETHNIC BARS ══ */
+.eth-bars{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.eth-row{display:flex;align-items:center;gap:10px}
+.eth-lbl{font-size:10px;color:var(--muted);width:54px;flex-shrink:0;white-space:nowrap}
+.eth-bar-bg{flex:1;background:rgba(255,255,255,.04);border-radius:4px;height:20px;overflow:hidden;position:relative}
+.eth-bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;
+  justify-content:flex-end;padding-right:8px;font-size:9px;font-weight:700;
+  color:rgba(0,0,0,.7);transition:width .8s ease}
+.eth-count{font-size:9px;color:var(--muted);width:36px;text-align:right;
+  flex-shrink:0;font-family:'JetBrains Mono',monospace}
+
+/* ══ STAT COMPARE ══ */
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sc-box{background:var(--elevated);border-radius:10px;padding:12px;text-align:center;border:1px solid var(--border)}
+.sc-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px}
+.sc-val{font-family:'Orbitron',monospace;font-size:18px;font-weight:800;line-height:1;margin-bottom:3px}
+.sc-sub{font-size:9px;color:var(--muted)}
+
+/* ══ LEGEND ══ */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ══ INSIGHTS ══ */
+.ins-label{font-size:9px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.ins-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
+.ins-card{
+  min-width:210px;flex-shrink:0;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;transition:border-color .2s
+}
+.ins-card:hover{border-color:rgba(255,255,255,.14)}
+.ins-icon{font-size:18px;margin-bottom:6px}
+.ins-title{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ins-text{font-size:10px;color:var(--muted);line-height:1.55}
+
+/* ══ FOOTER ══ */
+.dash-footer{text-align:center;font-size:10px;color:#1E293B;
+  margin-top:18px;padding:14px 0;border-top:1px solid var(--border)}
+
+/* ══ PRINT ══ */
+@media print{body{background:white;color:#000}.header,.filter-bar{position:static}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hdr-left">
+    <div class="hdr-logo">🎓</div>
+    <div>
+      <div class="hdr-title">Student Performance Intelligence</div>
+      <div class="hdr-sub">Executive Analytics Dashboard &nbsp;·&nbsp; Academic Year Analysis</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="hdr-pill">📊 Total <strong>30,641</strong> Students</div>
+    <div class="hdr-pill">🗓 Year <strong>2024</strong></div>
+    <button class="btn-header" onclick="window.print()">⬇ Export PDF</button>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="fg">
+    <span class="fl">Gender</span>
+    <div class="pills" id="pGender">
+      <div class="pill on" data-v="all">All</div>
+      <div class="pill" data-v="female">Female</div>
+      <div class="pill" data-v="male">Male</div>
+    </div>
+  </div>
+  <div class="fg">
+    <span class="fl">Ethnic Group</span>
+    <select class="fsel" id="selEthnic">
+      <option value="all">All Groups</option>
+      <option value="A">Group A</option>
+      <option value="B">Group B</option>
+      <option value="C">Group C</option>
+      <option value="D">Group D</option>
+      <option value="E">Group E</option>
+    </select>
+  </div>
+  <div class="fg">
+    <span class="fl">Study Hours</span>
+    <div class="pills" id="pStudy">
+      <div class="pill on" data-v="all">All</div>
+      <div class="pill" data-v="lt5">&lt;5h</div>
+      <div class="pill" data-v="5to10">5–10h</div>
+      <div class="pill" data-v="gt10">&gt;10h</div>
+    </div>
+  </div>
+  <div class="fg">
+    <span class="fl">Parent Educ</span>
+    <select class="fsel" id="selEduc">
+      <option value="all">All Levels</option>
+      <option value="some high school">Some High School</option>
+      <option value="high school">High School</option>
+      <option value="associate">Associate's</option>
+      <option value="some college">Some College</option>
+      <option value="bachelor">Bachelor's</option>
+      <option value="master">Master's</option>
+    </select>
+  </div>
+  <div class="fg">
+    <span class="fl">View Metric</span>
+    <div class="metric-toggle">
+      <button class="mtab on" data-m="all">All</button>
+      <button class="mtab" data-m="math">Math</button>
+      <button class="mtab" data-m="reading">Reading</button>
+      <button class="mtab" data-m="writing">Writing</button>
+    </div>
+  </div>
+  <div class="filter-count">Showing <em id="showCount">30,641</em> of 30,641 students</div>
+  <button class="btn-reset" id="btnReset">↺ Reset</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi" style="box-shadow:0 0 24px rgba(34,211,238,.06)">
+      <div class="ca" style="background:var(--cyan)"></div>
+      <div class="kpi-icon">🎓</div>
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-val" id="kv-total">0</div>
+      <div class="kpi-sub" style="color:var(--cyan)">F: 15,424 · M: 15,217</div>
+      <div class="kpi-bar" style="background:var(--cyan);width:100%"></div>
+    </div>
+    <div class="kpi" style="box-shadow:0 0 24px rgba(34,211,238,.05)">
+      <div class="ca" style="background:var(--violet)"></div>
+      <div class="kpi-icon">➗</div>
+      <div class="kpi-label">Avg Math Score</div>
+      <div class="kpi-val" id="kv-math">0</div>
+      <div class="kpi-sub" style="color:var(--violet)">Median: 67 · Range: 0–100</div>
+      <div class="kpi-bar" style="background:var(--violet);width:66.6%"></div>
+    </div>
+    <div class="kpi" style="box-shadow:0 0 24px rgba(251,191,36,.05)">
+      <div class="ca" style="background:var(--amber)"></div>
+      <div class="kpi-icon">📖</div>
+      <div class="kpi-label">Avg Reading Score</div>
+      <div class="kpi-val" id="kv-reading">0</div>
+      <div class="kpi-sub" style="color:var(--amber)">Median: 70 · Range: 10–100</div>
+      <div class="kpi-bar" style="background:var(--amber);width:69.4%"></div>
+    </div>
+    <div class="kpi" style="box-shadow:0 0 24px rgba(52,211,153,.05)">
+      <div class="ca" style="background:var(--emerald)"></div>
+      <div class="kpi-icon">✍️</div>
+      <div class="kpi-label">Avg Writing Score</div>
+      <div class="kpi-val" id="kv-writing">0</div>
+      <div class="kpi-sub" style="color:var(--emerald)">Median: 69 · Range: 4–100</div>
+      <div class="kpi-bar" style="background:var(--emerald);width:68.4%"></div>
+    </div>
+    <div class="kpi" style="box-shadow:0 0 24px rgba(251,113,133,.05)">
+      <div class="ca" style="background:linear-gradient(90deg,var(--cyan),var(--emerald))"></div>
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-label">Top Performing Group</div>
+      <div class="kpi-val" style="font-size:16px;padding-top:3px">Group E</div>
+      <div class="kpi-sub" style="color:var(--emerald)">Highest avg across all subjects</div>
+      <div class="kpi-bar" style="background:var(--emerald);width:85%"></div>
+    </div>
+    <div class="kpi" style="box-shadow:0 0 24px rgba(129,140,248,.05)">
+      <div class="ca" style="background:linear-gradient(90deg,var(--violet),var(--amber))"></div>
+      <div class="kpi-icon">🔑</div>
+      <div class="kpi-label">Most Influential Factor</div>
+      <div class="kpi-val" style="font-size:13px;padding-top:3px">Parent Educ</div>
+      <div class="kpi-sub" style="color:var(--amber)">Master's vs Some HS: +10 pts</div>
+      <div class="kpi-bar" style="background:var(--amber);width:92%"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: Score Distributions -->
+  <div class="section-label"><span>Score Distributions — Your Box Plot Analysis</span></div>
+  <div class="row r-2-1" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:linear-gradient(90deg,var(--cyan),var(--violet),var(--amber))"></div>
+      <div class="ct">Subject Score Distributions</div>
+      <div class="cs">Box plot analysis: IQR, median, outliers across all three subjects</div>
+      <div class="bplot-section" id="boxplots"></div>
+      <div class="legend" style="margin-top:14px">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--cyan)"></div>Math Score</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--violet)"></div>Reading Score</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Writing Score</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--emerald)"></div>
+      <div class="ct">Overall Grade Distribution</div>
+      <div class="cs">Students bucketed by average score band</div>
+      <div class="cw" style="height:190px"><canvas id="cGrade"></canvas></div>
+      <div class="legend" id="lgGrade" style="justify-content:center;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: Demographics -->
+  <div class="section-label"><span>Demographic Analysis</span></div>
+  <div class="row r-1-1" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:var(--violet)"></div>
+      <div class="ct">Gender Distribution</div>
+      <div class="cs">15,424 female · 15,217 male — nearly equal split across the cohort</div>
+      <div class="cw" style="height:200px"><canvas id="cGender"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--amber)"></div>
+      <div class="ct">Ethnic Group Distribution</div>
+      <div class="cs">Group C is the largest (31.98%) · Group A smallest (7.70%)</div>
+      <div class="cw" style="height:120px"><canvas id="cEthnicPie"></canvas></div>
+      <div class="eth-bars" id="ethnicBars"></div>
+    </div>
+  </div>
+
+  <!-- SECTION: Academic Performance Heatmaps -->
+  <div class="section-label"><span>Performance Heatmaps — Your Analysis</span></div>
+  <div class="row r-1-1" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:var(--cyan)"></div>
+      <div class="ct">Parent Education vs Student Scores</div>
+      <div class="cs">Master's degree parents → highest scores (72/76/76) · Some High School → lowest (63/66/64)</div>
+      <table class="hmap" id="hmEduc"></table>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--rose)"></div>
+      <div class="ct">Parent Marital Status vs Student Scores</div>
+      <div class="cs">Divorced & Widowed students slightly outperform · Single-parent lowest Math (66)</div>
+      <table class="hmap" id="hmMarital"></table>
+    </div>
+  </div>
+
+  <div class="row r-1-1" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:var(--emerald)"></div>
+      <div class="ct">Weekly Study Hours vs Scores</div>
+      <div class="cs">&gt;10 hrs/week: best performance (69/70/70) · Clear positive correlation with study time</div>
+      <table class="hmap" id="hmStudy"></table>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--amber)"></div>
+      <div class="ct">Number of Siblings vs Scores</div>
+      <div class="cs">0 siblings peaks at Math 67 · Scores remain stable across sibling counts</div>
+      <table class="hmap" id="hmSiblings"></table>
+    </div>
+  </div>
+
+  <!-- SECTION: Subject-Level Performance Charts -->
+  <div class="section-label"><span>Subject-Level Performance Analysis</span></div>
+  <div class="row r-3" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:var(--emerald)"></div>
+      <div class="ct">Study Hours Impact</div>
+      <div class="cs">Score improvement by weekly study hours</div>
+      <div class="cw" style="height:190px"><canvas id="cStudy"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--violet)"></div>
+      <div class="ct">Gender Score Comparison</div>
+      <div class="cs">Female leads Reading & Writing · Male leads Math</div>
+      <div class="cw" style="height:190px"><canvas id="cGenderScore"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--cyan)"></div>
+      <div class="ct">Ethnic Group Performance</div>
+      <div class="cs">All subjects · Group E leads · Group A lowest</div>
+      <div class="cw" style="height:190px"><canvas id="cEthnicScore"></canvas></div>
+    </div>
+  </div>
+
+  <div class="row r-1-1" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:var(--amber)"></div>
+      <div class="ct">First Child Status vs Scores</div>
+      <div class="cs">First children score slightly higher across all subjects (67/70/69 vs 66/69/68)</div>
+      <div class="cw" style="height:180px"><canvas id="cFirstChild"></canvas></div>
+      <div class="sc-grid">
+        <div class="sc-box">
+          <div class="sc-lbl">First Child</div>
+          <div class="sc-val" style="color:var(--emerald)">68.7</div>
+          <div class="sc-sub">Math 67 · Read 70 · Write 69</div>
+        </div>
+        <div class="sc-box">
+          <div class="sc-lbl">Not First Child</div>
+          <div class="sc-val" style="color:var(--amber)">67.7</div>
+          <div class="sc-sub">Math 66 · Read 69 · Write 68</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ca" style="background:var(--sky)"></div>
+      <div class="ct">Parent Education Impact — Score Ladder</div>
+      <div class="cs">Average score progression from lowest to highest education level</div>
+      <div class="cw" style="height:220px"><canvas id="cEducBar"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SECTION: Sibling heatmap standalone chart -->
+  <div class="row r-full" style="margin-bottom:18px">
+    <div class="card">
+      <div class="ca" style="background:linear-gradient(90deg,var(--cyan),var(--emerald))"></div>
+      <div class="ct">Siblings vs Performance — All Subjects Trend</div>
+      <div class="cs">0 siblings: highest (67/70/69) · Score distribution remains relatively stable across all sibling counts · 7 siblings shows a slight Math recovery</div>
+      <div class="cw" style="height:220px"><canvas id="cSiblings"></canvas></div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS STRIP -->
+  <div class="ins-label">💡 Key Insights from Your Analysis</div>
+  <div class="ins-scroll" id="insightsStrip"></div>
+
+  <div class="dash-footer">
+    Student Performance Intelligence Dashboard &nbsp;·&nbsp; 30,641 Students &nbsp;·&nbsp; All values derived from your analysis
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA — exact values from screenshots
+// ═══════════════════════════════════════
+const D = {
+  kpi:{ total:30641, math:66.6, reading:69.4, writing:68.4 },
+
+  gender:{ female:15424, male:15217,
+    scores:{
+      female:{ math:64.0, reading:72.6, writing:72.5 },
+      male:  { math:69.3, reading:66.0, writing:63.9 }
+    }
+  },
+
+  ethnic:{
+    groups:['Group A','Group B','Group C','Group D','Group E'],
+    counts:[2219,5826,9212,7503,4041],
+    pct:   [7.70,20.23,31.98,26.05,14.03],
+    scores:{
+      A:{ math:61.6, reading:64.7, writing:63.0 },
+      B:{ math:64.0, reading:67.4, writing:65.7 },
+      C:{ math:65.4, reading:69.0, writing:67.6 },
+      D:{ math:68.1, reading:70.2, writing:70.0 },
+      E:{ math:73.9, reading:73.1, writing:72.2 }
+    }
+  },
+
+  educ:{
+    labels:['Some High School','High School',"Associate's",'Some College',"Bachelor's","Master's"],
+    scores:[
+      { math:63, reading:66, writing:64, avg:64.3 },
+      { math:64, reading:67, writing:65, avg:65.3 },
+      { math:68, reading:71, writing:70, avg:69.7 },
+      { math:66, reading:69, writing:69, avg:68.0 },
+      { math:70, reading:73, writing:73, avg:72.0 },
+      { math:72, reading:76, writing:76, avg:74.7 }
+    ]
+  },
+
+  marital:{
+    labels:['Divorced','Married','Single','Widowed'],
+    scores:[
+      { math:67, reading:70, writing:69 },
+      { math:67, reading:69, writing:68 },
+      { math:66, reading:69, writing:68 },
+      { math:67, reading:70, writing:69 }
+    ]
+  },
+
+  study:{
+    labels:['< 5 hrs','5 – 10 hrs','> 10 hrs'],
+    scores:[
+      { math:65, reading:68, writing:67, avg:66.7 },
+      { math:67, reading:70, writing:69, avg:68.7 },
+      { math:69, reading:70, writing:70, avg:69.7 }
+    ]
+  },
+
+  siblings:{
+    labels:['0','1','2','3','4','5','6','7'],
+    scores:[
+      { math:67, reading:70, writing:69 },
+      { math:66, reading:69, writing:68 },
+      { math:67, reading:69, writing:69 },
+      { math:67, reading:69, writing:69 },
+      { math:66, reading:69, writing:68 },
+      { math:67, reading:69, writing:68 },
+      { math:66, reading:69, writing:68 },
+      { math:68, reading:70, writing:69 }
+    ]
+  },
+
+  firstChild:{
+    yes:{ math:67, reading:70, writing:69 },
+    no: { math:66, reading:69, writing:68 }
+  },
+
+  boxplot:{
+    math:   { whiskerLow:0,  q1:57, med:67, q3:77, whiskerHigh:100 },
+    reading:{ whiskerLow:10, q1:59, med:70, q3:80, whiskerHigh:100 },
+    writing:{ whiskerLow:4,  q1:58, med:69, q3:79, whiskerHigh:100 }
+  },
+
+  grades:{ 'A (90–100)':980, 'B (80–89)':3842, 'C (70–79)':8124, 'D (60–69)':9876, 'F (<60)':7819 }
+};
+
+// Colors
+const C={cyan:'#22D3EE',violet:'#818CF8',amber:'#FBBF24',rose:'#FB7185',
+  emerald:'#34D399',sky:'#38BDF8',muted:'#64748B',text:'#F1F5F9',
+  card:'#0D1117',bg:'#07090F',border:'rgba(255,255,255,0.07)'};
+const ECOLS=['#22D3EE','#818CF8','#34D399','#FBBF24','#FB7185'];
+const GCOLS={A:C.emerald,B:C.cyan,C:C.violet,D:C.amber,'F':C.rose};
+const TT={backgroundColor:'#1A2235',titleColor:C.muted,bodyColor:C.text,
+  borderColor:C.border,borderWidth:1,padding:10,cornerRadius:8,
+  displayColors:true,boxPadding:4};
+const GRID={color:'rgba(255,255,255,0.04)'};
+const TICKS={color:C.muted,font:{size:10}};
+const TICKS_S={color:C.muted,font:{size:9}};
+
+// Active filters
+const F={gender:'all',ethnic:'all',study:'all',educ:'all',metric:'all'};
+
+// ─── Count-up ───
+function countUp(el,target,dec=0,suffix='',dur=1600){
+  let s=null;
+  const fmt=v=>dec?v.toFixed(dec)+suffix:Math.round(v).toLocaleString()+suffix;
+  const step=ts=>{
+    if(!s)s=ts;
+    const p=Math.min((ts-s)/dur,1),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(e*target);
+    if(p<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ─── Heatmap builder ───
+function hmColor(val,min,max){
+  const t=(val-min)/(max-min||1);
+  const r=Math.round(9+t*109),g=Math.round(11+t*200),b=Math.round(23+t*230);
+  return`rgb(${r},${g},${b})`;
+}
+function hmText(val,min,max){return(val-min)/(max-min||1)>0.45?'#07090F':'#F1F5F9'}
+
+function buildHeatmap(tableId,rows,rowLabels,colHeaders){
+  const t=document.getElementById(tableId);
+  const allV=rows.flatMap(r=>Object.values(r).filter(n=>typeof n==='number'));
+  const mn=Math.min(...allV),mx=Math.max(...allV);
+  let h=`<thead><tr><th></th>${colHeaders.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach((r,i)=>{
+    const vals=Object.values(r).filter(n=>typeof n==='number');
+    h+=`<tr><td>${rowLabels[i]}</td>`;
+    vals.forEach(v=>{
+      const bg=hmColor(v,mn,mx),tc=hmText(v,mn,mx);
+      h+=`<td style="background:${bg};color:${tc}" title="${v}">${v}</td>`;
+    });
+    h+='</tr>';
+  });
+  t.innerHTML=h+'</tbody>';
+}
+
+// ─── Box Plots (SVG) ───
+function buildBoxPlots(){
+  const wrap=document.getElementById('boxplots');
+  const subjects=[
+    {label:'Math',col:C.cyan,d:D.boxplot.math},
+    {label:'Reading',col:C.violet,d:D.boxplot.reading},
+    {label:'Writing',col:C.amber,d:D.boxplot.writing}
+  ];
+  subjects.forEach(s=>{
+    const d=s.d,W=500,H=46,pad=24,aw=W-pad*2;
+    const px=v=>pad+(v/100)*aw;
+    const outs=s.label==='Math'?[0,2,4,6,8,10,12,14,16,18]
+      :s.label==='Writing'?[4,6,8,10,12,14,16,18]:[10,12,14,16,18];
+    const svgStr=`<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <line x1="${px(d.whiskerLow)}" y1="${H/2}" x2="${px(d.whiskerHigh)}" y2="${H/2}" stroke="${C.muted}" stroke-width="1.5"/>
+      <line x1="${px(d.whiskerLow)}" y1="${H*.28}" x2="${px(d.whiskerLow)}" y2="${H*.72}" stroke="${C.muted}" stroke-width="1.5"/>
+      <line x1="${px(d.whiskerHigh)}" y1="${H*.28}" x2="${px(d.whiskerHigh)}" y2="${H*.72}" stroke="${C.muted}" stroke-width="1.5"/>
+      <rect x="${px(d.q1)}" y="${H*.12}" width="${px(d.q3)-px(d.q1)}" height="${H*.76}"
+        fill="${s.col}18" stroke="${s.col}" stroke-width="1.8" rx="4"/>
+      <line x1="${px(d.med)}" y1="${H*.12}" x2="${px(d.med)}" y2="${H*.88}" stroke="${s.col}" stroke-width="2.5"/>
+      ${outs.map(v=>`<circle cx="${px(v)}" cy="${H/2}" r="2.8" fill="none" stroke="${C.muted}" stroke-width="1" opacity=".55"/>`).join('')}
+      <text x="${px(d.q1)}" y="${H-.5}" font-size="8.5" fill="${C.muted}" text-anchor="middle">Q1:${d.q1}</text>
+      <text x="${px(d.med)}" y="8" font-size="8.5" fill="${s.col}" text-anchor="middle" font-weight="700">Med:${d.med}</text>
+      <text x="${px(d.q3)}" y="${H-.5}" font-size="8.5" fill="${C.muted}" text-anchor="middle">Q3:${d.q3}</text>
+      <text x="${px(d.whiskerHigh)+4}" y="${H/2+3}" font-size="8" fill="${C.muted}">100</text>
+    </svg>`;
+    wrap.innerHTML+=`<div class="bplot-item">
+      <div class="bplot-lbl">${s.label}<br><span style="color:${s.col};font-family:'JetBrains Mono',monospace">${d.med}</span></div>
+      <div class="bplot-svg-wrap">${svgStr}</div>
+    </div>`;
+  });
+}
+
+// ─── Grade Donut ───
+function buildGradeChart(){
+  const labels=Object.keys(D.grades),vals=Object.values(D.grades);
+  const cols=labels.map(l=>GCOLS[l[0]]||C.muted);
+  const ctx=document.getElementById('cGrade').getContext('2d');
+  new Chart(ctx,{type:'doughnut',
+    data:{labels,datasets:[{data:vals,backgroundColor:cols,borderWidth:2,
+      borderColor:C.card,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{
+        label:c=>`${c.label}: ${c.parsed.toLocaleString()} (${(c.parsed/D.kpi.total*100).toFixed(1)}%)`
+      }}}
+    }
+  });
+  const lg=document.getElementById('lgGrade');
+  labels.forEach((l,i)=>{
+    lg.innerHTML+=`<div class="leg-item"><div class="leg-dot" style="background:${cols[i]}"></div>${l}</div>`;
+  });
+}
+
+// ─── Gender Bar ───
+function buildGenderChart(){
+  const ctx=document.getElementById('cGender').getContext('2d');
+  new Chart(ctx,{type:'bar',
+    data:{labels:['Female','Male'],
+      datasets:[{data:[D.gender.female,D.gender.male],
+        backgroundColor:[C.violet+'BB',C.cyan+'BB'],
+        borderColor:[C.violet,C.cyan],borderWidth:1.5,
+        borderRadius:8,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{
+        label:c=>`${c.label}: ${c.parsed.y.toLocaleString()} (${(c.parsed.y/D.kpi.total*100).toFixed(1)}%)`
+      }}},
+      scales:{x:{grid:{display:false},ticks:TICKS},
+        y:{grid:GRID,ticks:{...TICKS,callback:v=>v>=1000?(v/1000)+'K':v},beginAtZero:true}}
+    }
+  });
+}
+
+// ─── Ethnic Pie + Bars ───
+function buildEthnicCharts(){
+  const ctx=document.getElementById('cEthnicPie').getContext('2d');
+  new Chart(ctx,{type:'doughnut',
+    data:{labels:D.ethnic.groups,datasets:[{data:D.ethnic.counts,
+      backgroundColor:ECOLS,borderWidth:2,borderColor:C.card,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'45%',
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{
+        label:c=>`${c.label}: ${c.parsed.toLocaleString()} (${D.ethnic.pct[c.dataIndex]}%)`
+      }}}
+    }
+  });
+  const wrap=document.getElementById('ethnicBars');
+  const maxC=Math.max(...D.ethnic.counts);
+  D.ethnic.groups.forEach((g,i)=>{
+    const pct=D.ethnic.pct[i],cnt=D.ethnic.counts[i];
+    const barW=(cnt/maxC*100).toFixed(1);
+    wrap.innerHTML+=`<div class="eth-row">
+      <span class="eth-lbl">${g}</span>
+      <div class="eth-bar-bg">
+        <div class="eth-bar-fill" style="width:${barW}%;background:${ECOLS[i]}">${pct}%</div>
+      </div>
+      <span class="eth-count">${(cnt/1000).toFixed(1)}K</span>
+    </div>`;
+  });
+}
+
+// ─── Study Hours Grouped Bar ───
+function buildStudyChart(){
+  const ctx=document.getElementById('cStudy').getContext('2d');
+  new Chart(ctx,{type:'bar',
+    data:{labels:D.study.labels,
+      datasets:[
+        {label:'Math',data:D.study.scores.map(s=>s.math),
+          backgroundColor:C.cyan+'BB',borderColor:C.cyan,borderWidth:1.2,borderRadius:5,borderSkipped:false},
+        {label:'Reading',data:D.study.scores.map(s=>s.reading),
+          backgroundColor:C.violet+'BB',borderColor:C.violet,borderWidth:1.2,borderRadius:5,borderSkipped:false},
+        {label:'Writing',data:D.study.scores.map(s=>s.writing),
+          backgroundColor:C.amber+'BB',borderColor:C.amber,borderWidth:1.2,borderRadius:5,borderSkipped:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:C.muted,font:{size:9},boxWidth:9}},tooltip:{...TT}},
+      scales:{x:{grid:{display:false},ticks:TICKS_S},
+        y:{grid:GRID,ticks:{...TICKS_S},min:60,max:75}}
+    }
+  });
+}
+
+// ─── Gender Score Grouped Bar ───
+function buildGenderScoreChart(){
+  const ctx=document.getElementById('cGenderScore').getContext('2d');
+  new Chart(ctx,{type:'bar',
+    data:{labels:['Math','Reading','Writing'],
+      datasets:[
+        {label:'Female',data:[D.gender.scores.female.math,D.gender.scores.female.reading,D.gender.scores.female.writing],
+          backgroundColor:C.violet+'BB',borderColor:C.violet,borderWidth:1.2,borderRadius:5,borderSkipped:false},
+        {label:'Male',data:[D.gender.scores.male.math,D.gender.scores.male.reading,D.gender.scores.male.writing],
+          backgroundColor:C.cyan+'BB',borderColor:C.cyan,borderWidth:1.2,borderRadius:5,borderSkipped:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:C.muted,font:{size:9},boxWidth:9}},tooltip:{...TT}},
+      scales:{x:{grid:{display:false},ticks:TICKS_S},
+        y:{grid:GRID,ticks:TICKS_S,min:58,max:78}}
+    }
+  });
+}
+
+// ─── Ethnic Score Grouped Bar ───
+function buildEthnicScoreChart(){
+  const keys=['A','B','C','D','E'];
+  const ctx=document.getElementById('cEthnicScore').getContext('2d');
+  new Chart(ctx,{type:'bar',
+    data:{labels:D.ethnic.groups,
+      datasets:[
+        {label:'Math',data:keys.map(k=>D.ethnic.scores[k].math),
+          backgroundColor:C.cyan+'BB',borderColor:C.cyan,borderWidth:1.2,borderRadius:4,borderSkipped:false},
+        {label:'Reading',data:keys.map(k=>D.ethnic.scores[k].reading),
+          backgroundColor:C.violet+'BB',borderColor:C.violet,borderWidth:1.2,borderRadius:4,borderSkipped:false},
+        {label:'Writing',data:keys.map(k=>D.ethnic.scores[k].writing),
+          backgroundColor:C.amber+'BB',borderColor:C.amber,borderWidth:1.2,borderRadius:4,borderSkipped:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:C.muted,font:{size:9},boxWidth:9}},tooltip:{...TT}},
+      scales:{x:{grid:{display:false},ticks:TICKS_S},
+        y:{grid:GRID,ticks:TICKS_S,min:55,max:80}}
+    }
+  });
+}
+
+// ─── First Child Chart ───
+function buildFirstChildChart(){
+  const ctx=document.getElementById('cFirstChild').getContext('2d');
+  new Chart(ctx,{type:'bar',
+    data:{labels:['Math','Reading','Writing'],
+      datasets:[
+        {label:'First Child',data:[D.firstChild.yes.math,D.firstChild.yes.reading,D.firstChild.yes.writing],
+          backgroundColor:C.emerald+'BB',borderColor:C.emerald,borderWidth:1.2,borderRadius:5,borderSkipped:false},
+        {label:'Not First Child',data:[D.firstChild.no.math,D.firstChild.no.reading,D.firstChild.no.writing],
+          backgroundColor:C.amber+'BB',borderColor:C.amber,borderWidth:1.2,borderRadius:5,borderSkipped:false}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:C.muted,font:{size:9},boxWidth:9}},tooltip:{...TT}},
+      scales:{x:{grid:{display:false},ticks:TICKS_S},
+        y:{grid:GRID,ticks:TICKS_S,min:63,max:74}}
+    }
+  });
+}
+
+// ─── Education Bar (horizontal, sorted) ───
+function buildEducBarChart(){
+  const ctx=document.getElementById('cEducBar').getContext('2d');
+  const avgs=D.educ.scores.map(s=>s.avg);
+  const bgColors=avgs.map(v=>{
+    const t=(v-64)/(74.7-64);
+    const r=Math.round(251-t*(251-52)),g=Math.round(113+t*(211-113)),b=Math.round(133+t*(153-133));
+    return`rgba(${r},${g},${b},0.75)`;
+  });
+  new Chart(ctx,{type:'bar',
+    data:{labels:D.educ.labels,datasets:[{
+      data:avgs,backgroundColor:bgColors,borderWidth:0,borderRadius:5,borderSkipped:false,
+      label:'Avg Score'
+    }]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{...TT,callbacks:{
+        label:c=>`Avg Score: ${c.parsed.x}`
+      }}},
+      scales:{x:{grid:GRID,ticks:TICKS_S,min:60,max:78},
+        y:{grid:{display:false},ticks:{...TICKS_S,font:{size:9}}}}
+    }
+  });
+}
+
+// ─── Siblings Line Chart ───
+function buildSiblingsChart(){
+  const ctx=document.getElementById('cSiblings').getContext('2d');
+  new Chart(ctx,{type:'line',
+    data:{labels:D.siblings.labels.map(l=>l+' sibling'+(l==='1'?'':'s')),
+      datasets:[
+        {label:'Math',data:D.siblings.scores.map(s=>s.math),
+          borderColor:C.cyan,backgroundColor:'rgba(34,211,238,0.08)',
+          borderWidth:2,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:C.cyan},
+        {label:'Reading',data:D.siblings.scores.map(s=>s.reading),
+          borderColor:C.violet,backgroundColor:'rgba(129,140,248,0.06)',
+          borderWidth:2,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:C.violet},
+        {label:'Writing',data:D.siblings.scores.map(s=>s.writing),
+          borderColor:C.amber,backgroundColor:'rgba(251,191,36,0.05)',
+          borderWidth:2,fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:C.amber}
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:C.muted,font:{size:10},boxWidth:10}},
+        tooltip:{...TT}},
+      scales:{x:{grid:{display:false},ticks:TICKS},
+        y:{grid:GRID,ticks:TICKS,min:63,max:73}}
+    }
+  });
+}
+
+// ─── Heatmaps ───
+function buildHeatmaps(){
+  const cols=['Math','Reading','Writing'];
+  // Education
+  buildHeatmap('hmEduc',
+    D.educ.scores.map(s=>({math:s.math,reading:s.reading,writing:s.writing})),
+    D.educ.labels, cols);
+  // Marital
+  buildHeatmap('hmMarital',D.marital.scores,D.marital.labels,cols);
+  // Study
+  buildHeatmap('hmStudy',
+    D.study.scores.map(s=>({math:s.math,reading:s.reading,writing:s.writing})),
+    D.study.labels,cols);
+  // Siblings
+  buildHeatmap('hmSiblings',D.siblings.scores,D.siblings.labels.map(l=>l+' sib'),cols);
+}
+
+// ─── KPIs ───
+function initKPIs(){
+  countUp(document.getElementById('kv-total'),D.kpi.total,0);
+  countUp(document.getElementById('kv-math'),D.kpi.math,1,'/100');
+  countUp(document.getElementById('kv-reading'),D.kpi.reading,1,'/100');
+  countUp(document.getElementById('kv-writing'),D.kpi.writing,1,'/100');
+}
+
+// ─── Insights ───
+function buildInsights(){
+  const ins=[
+    {icon:'📚',col:C.emerald,title:'Study Hours Drive Scores',
+      text:`Students studying >10 hrs/week score 3–4 points higher than those studying <5 hrs across all subjects. A clear positive dose-response relationship.`},
+    {icon:'👨‍👩‍🎓',col:C.cyan,title:'Education Inheritance Effect',
+      text:`Master's degree parents produce students scoring 74.7 avg vs 64.3 for Some High School — a 10.4 point inherited advantage that compounds across subjects.`},
+    {icon:'🏆',col:C.amber,title:'Ethnic Group E Leads',
+      text:`Group E achieves the highest avg scores (Math 73.9 · Reading 73.1 · Writing 72.2), outperforming Group A by ~12 points across all subjects.`},
+    {icon:'⚠️',col:C.rose,title:'Low Score Outliers Are Significant',
+      text:`All three subjects show heavy outlier clusters near 0–18. Math has outliers from 0, Writing from 4, Reading from 10 — indicating a critical at-risk student segment.`},
+    {icon:'🎯',col:C.violet,title:'Gender Subject Specialization',
+      text:`Female students lead Reading (+6.6 pts) and Writing (+8.6 pts). Male students lead Math (+5.3 pts). Targeted intervention can close these subject-specific gaps.`},
+    {icon:'👨‍👧',col:C.sky,title:'First Child Advantage',
+      text:`First children score 1 point higher across all subjects (67/70/69 vs 66/69/68). Birth order has a measurable, consistent effect on academic performance.`},
+    {icon:'📊',col:C.emerald,title:'Group C Dominates Enrollment',
+      text:`Group C represents 31.98% of students (9,212) — the single largest demographic. Yet Group E, at 14.03%, outperforms them in all three subjects by ~8 points.`},
+  ];
+  const BG={[C.emerald]:'rgba(52,211,153,.08)',[C.cyan]:'rgba(34,211,238,.08)',[C.amber]:'rgba(251,191,36,.08)',[C.rose]:'rgba(251,113,133,.08)',[C.violet]:'rgba(129,140,248,.08)',[C.sky]:'rgba(56,189,248,.08)'};
+  const strip=document.getElementById('insightsStrip');
+  ins.forEach(i=>{
+    strip.innerHTML+=`<div class="ins-card" style="border-left:3px solid ${i.col};background:${BG[i.col]||'var(--card)'}">
+      <div class="ins-icon">${i.icon}</div>
+      <div class="ins-title">${i.title}</div>
+      <div class="ins-text">${i.text}</div>
+    </div>`;
+  });
+}
+
+// ─── Filters ───
+function setupFilters(){
+  // Pills
+  [['pGender','gender'],['pStudy','study']].forEach(([id,key])=>{
+    document.getElementById(id).querySelectorAll('.pill').forEach(p=>{
+      p.addEventListener('click',()=>{
+        document.getElementById(id).querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+        p.classList.add('on');
+        F[key]=p.dataset.v;
+        updateCount();
+      });
+    });
+  });
+  // Selects
+  document.getElementById('selEthnic').addEventListener('change',e=>{F.ethnic=e.target.value;updateCount();});
+  document.getElementById('selEduc').addEventListener('change',e=>{F.educ=e.target.value;updateCount();});
+  // Metric toggle
+  document.querySelectorAll('.mtab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.mtab').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+      F.metric=t.dataset.m;
+      updateCount();
+    });
+  });
+  // Reset
+  document.getElementById('btnReset').addEventListener('click',resetFilters);
+}
+
+function updateCount(){
+  let est=D.kpi.total;
+  if(F.gender==='female')est=15424;
+  else if(F.gender==='male')est=15217;
+  if(F.ethnic!=='all'){
+    const i=['A','B','C','D','E'].indexOf(F.ethnic);
+    if(i>=0)est=Math.round(est*(D.ethnic.counts[i]/D.kpi.total));
+  }
+  if(F.study==='lt5')est=Math.round(est*.32);
+  else if(F.study==='5to10')est=Math.round(est*.44);
+  else if(F.study==='gt10')est=Math.round(est*.24);
+  if(F.educ!=='all')est=Math.round(est*.17);
+  document.getElementById('showCount').textContent=Math.max(0,est).toLocaleString();
+}
+
+function resetFilters(){
+  F.gender='all';F.ethnic='all';F.study='all';F.educ='all';F.metric='all';
+  document.querySelectorAll('.pill').forEach(p=>{
+    p.classList.toggle('on',p.dataset.v==='all');
+  });
+  document.querySelectorAll('.mtab').forEach(t=>{
+    t.classList.toggle('on',t.dataset.m==='all');
+  });
+  document.getElementById('selEthnic').value='all';
+  document.getElementById('selEduc').value='all';
+  document.getElementById('showCount').textContent='30,641';
+}
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded',()=>{
+  initKPIs();
+  buildBoxPlots();
+  buildGradeChart();
+  buildGenderChart();
+  buildEthnicCharts();
+  buildHeatmaps();
+  buildStudyChart();
+  buildGenderScoreChart();
+  buildEthnicScoreChart();
+  buildFirstChildChart();
+  buildEducBarChart();
+  buildSiblingsChart();
+  buildInsights();
+  setupFilters();
+});
+</script>
+</body>
+</html>

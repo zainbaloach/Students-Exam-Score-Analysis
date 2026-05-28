@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Performance Analysis Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F8F9FC;--white:#FFFFFF;--navy:#0F2044;--blue:#1D4ED8;
+  --blue-light:#EFF6FF;--blue-mid:#DBEAFE;--slate:#475569;--muted:#94A3B8;
+  --border:#E2E8F0;--border-strong:#CBD5E1;
+  --success:#059669;--success-bg:#ECFDF5;
+  --warn:#B45309;--warn-bg:#FFFBEB;
+  --danger:#DC2626;--danger-bg:#FEF2F2;--text:#1E293B;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#F1F5F9}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:4px}
+
+.page{max-width:1020px;margin:0 auto;padding:0 32px}
+section{padding:64px 0}
+section+section{border-top:1px solid var(--border)}
+
+/* COVER */
+.cover{background:linear-gradient(155deg,#0F2044 0%,#1a3460 55%,#1D4ED8 100%);color:#fff}
+.cover-inner{max-width:1020px;margin:0 auto;padding:88px 32px 68px}
+.cover-eyebrow{font-size:10px;font-weight:600;letter-spacing:3px;
+  text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:20px}
+.cover-title{font-family:'Playfair Display',serif;font-size:48px;font-weight:700;
+  line-height:1.12;color:#fff;margin-bottom:16px;letter-spacing:-.5px;max-width:680px}
+.cover-subtitle{font-size:17px;color:rgba(255,255,255,.62);max-width:520px;
+  font-weight:300;line-height:1.65;margin-bottom:48px}
+.cover-stats{display:flex;gap:0;flex-wrap:wrap;
+  border:1px solid rgba(255,255,255,.12);border-radius:12px;
+  overflow:hidden;max-width:680px}
+.cs{flex:1;min-width:155px;padding:20px 22px;
+  border-right:1px solid rgba(255,255,255,.1)}
+.cs:last-child{border-right:none}
+.cs-label{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;
+  color:rgba(255,255,255,.38);margin-bottom:5px}
+.cs-value{font-size:26px;font-weight:700;color:#fff;line-height:1;margin-bottom:2px}
+.cs-sub{font-size:10px;color:rgba(255,255,255,.35)}
+.cover-rule{height:1px;background:rgba(255,255,255,.1);margin-top:36px}
+.cover-badges{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+.cover-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;padding:5px 14px;font-size:10px;font-weight:600;
+  letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.65)}
+
+/* NAV */
+.nav{background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 32px;position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.nav-inner{max-width:1020px;margin:0 auto;display:flex;
+  overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-link{padding:13px 18px;font-size:11.5px;font-weight:500;
+  color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;
+  text-decoration:none;transition:color .15s,border-color .15s;display:block}
+.nav-link:hover,.nav-link.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* SECTION HEADERS */
+.sec-num{font-size:9px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.sec-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;
+  color:var(--navy);line-height:1.22;margin-bottom:10px;letter-spacing:-.3px}
+.sec-lead{font-size:15px;color:var(--slate);max-width:600px;
+  margin-bottom:36px;font-weight:400;line-height:1.65}
+
+/* EXEC CARDS */
+.exec-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ec{background:var(--white);border:1px solid var(--border);border-radius:10px;
+  padding:20px 22px;border-left:3px solid var(--blue);transition:box-shadow .18s}
+.ec:hover{box-shadow:0 4px 18px rgba(0,0,0,.07)}
+.ec.success{border-left-color:var(--success)}
+.ec.warn{border-left-color:#F59E0B}
+.ec.danger{border-left-color:var(--danger)}
+.ec-icon{font-size:17px;margin-bottom:8px}
+.ec-text{font-size:13.5px;color:var(--slate);line-height:1.62}
+.ec-text strong{color:var(--navy);font-weight:600}
+
+/* OVERVIEW */
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.ov{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:22px}
+.ov-num{font-size:38px;font-weight:700;color:var(--navy);
+  letter-spacing:-1.5px;line-height:1;margin-bottom:4px}
+.ov-label{font-size:9px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.ov-sub{font-size:12.5px;color:var(--slate);line-height:1.5}
+.g-bars{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.g-row{display:flex;align-items:center;gap:10px;font-size:11px}
+.g-lbl{width:46px;color:var(--slate);flex-shrink:0}
+.g-bg{flex:1;background:var(--border);border-radius:3px;height:7px}
+.g-fill{height:7px;border-radius:3px}
+.g-val{width:36px;text-align:right;color:var(--navy);font-weight:600;font-size:10px}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);text-align:left;padding:8px 12px;border-bottom:2px solid var(--border)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#F8FAFC}
+.tbl td.center{text-align:center}
+.tbl td.num{font-weight:600;color:var(--navy);text-align:center}
+.tbl td.danger{color:var(--danger);font-weight:600;text-align:center}
+.mono{font-family:'Courier New',monospace;font-size:12px;color:var(--navy);font-weight:600}
+.eth-badge{display:inline-block;width:10px;height:10px;
+  border-radius:2px;margin-right:6px;vertical-align:middle}
+.eth-bar-wrap{display:flex;align-items:center;gap:8px}
+.eth-bar-bg{flex:1;background:var(--border);border-radius:3px;height:6px}
+.eth-bar-fill{height:6px;border-radius:3px}
+.eth-pct{font-size:10px;color:var(--muted);width:32px;text-align:right;flex-shrink:0}
+
+/* HEATMAP */
+.hm-wrap{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px}
+.hm-title{font-size:9px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.hm-table{width:100%;border-collapse:separate;border-spacing:3px}
+.hm-table th{font-size:9px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;
+  color:var(--muted);text-align:center;padding:3px 4px}
+.hm-table th:first-child{text-align:left}
+.hm-table td{text-align:center;padding:10px 4px;border-radius:6px;
+  font-size:12.5px;font-weight:700;cursor:default;transition:transform .12s}
+.hm-table td:hover{transform:scale(1.07);z-index:1;position:relative;
+  box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.hm-table td:first-child{text-align:left;font-size:10px;font-weight:500;
+  color:var(--slate);background:transparent !important;padding-left:2px}
+.hm-table td:first-child:hover{transform:none;box-shadow:none}
+.hm-note{font-size:10px;color:var(--muted);margin-top:8px;text-align:right}
+
+/* BOX PLOT */
+.bplot-section{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px}
+.bplot-row{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.bplot-row:last-child{margin-bottom:0}
+.bplot-lbl{font-size:11px;color:var(--slate);width:70px;text-align:right;flex-shrink:0}
+.bplot-svg{flex:1;height:46px}
+
+/* INSIGHT BLOCKS */
+.ib{margin-bottom:48px}
+.ib:last-child{margin-bottom:0}
+.ib-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.ib-letter{width:38px;height:38px;border-radius:8px;background:var(--blue-light);
+  color:var(--blue);font-weight:700;font-size:15px;display:flex;
+  align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.ib-title{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.ib-sub{font-size:12.5px;color:var(--muted)}
+.ib-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.findings{display:flex;flex-direction:column;gap:12px}
+.finding{background:var(--white);border:1px solid var(--border);
+  border-radius:8px;padding:15px 17px;border-left:3px solid var(--blue)}
+.finding.success{border-left-color:var(--success)}
+.finding.warn{border-left-color:#F59E0B}
+.finding.danger{border-left-color:var(--danger)}
+.finding.neutral{border-left-color:var(--muted)}
+.fh{font-size:12.5px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.fb{font-size:12.5px;color:var(--slate);line-height:1.55}
+
+/* CONCLUSIONS */
+.final-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fi{background:var(--white);border:1px solid var(--border);
+  border-radius:10px;padding:22px;transition:box-shadow .18s}
+.fi:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.fi-tag{display:inline-block;font-size:8px;font-weight:700;letter-spacing:1.2px;
+  text-transform:uppercase;padding:3px 9px;border-radius:4px;margin-bottom:10px}
+.fi-tag.perf{background:var(--blue-mid);color:var(--blue)}
+.fi-tag.social{background:var(--success-bg);color:var(--success)}
+.fi-tag.risk{background:var(--danger-bg);color:var(--danger)}
+.fi-tag.equity{background:var(--warn-bg);color:var(--warn)}
+.fi-num{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;
+  color:#CBD5E1;line-height:1;margin-bottom:10px}
+.fi-text{font-size:13.5px;color:var(--slate);line-height:1.65}
+.fi-text strong{color:var(--navy);font-weight:600}
+
+.divider{height:1px;background:var(--border);margin:32px 0}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px}
+.card-label{font-size:9px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+
+/* FIRST CHILD COMPARE */
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.fc-box{background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:14px;text-align:center}
+.fc-box-label{font-size:9px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:6px}
+.fc-box-val{font-size:20px;font-weight:700;line-height:1;margin-bottom:4px}
+.fc-box-sub{font-size:10px;color:var(--muted)}
+
+/* FOOTER */
+.report-footer{background:var(--navy);padding:26px 32px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11px;color:rgba(255,255,255,.4);flex-wrap:wrap;gap:10px}
+.footer-brand{color:rgba(255,255,255,.75);font-weight:600;font-size:13px}
+
+@media(max-width:768px){
+  .cover-title{font-size:34px}
+  .exec-grid,.final-grid,.ov-grid,.ib-grid,.fc-grid{grid-template-columns:1fr}
+  .page{padding:0 18px}
+  section{padding:44px 0}
+  .cover-stats{flex-direction:column}
+}
+@media print{
+  .nav{display:none}
+  body{font-size:13px}
+  .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section{padding:36px 0}
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="cover-eyebrow">Academic Performance Research &nbsp;·&nbsp; Executive Intelligence Report</div>
+    <h1 class="cover-title">Student Performance<br>Analysis Report</h1>
+    <p class="cover-subtitle">Data-driven insights into academic performance — examining study behaviour, family background, and socio-demographic influences across 30,641 students.</p>
+    <div class="cover-stats">
+      <div class="cs">
+        <div class="cs-label">Total Students</div>
+        <div class="cs-value">30,641</div>
+        <div class="cs-sub">Full cohort analysed</div>
+      </div>
+      <div class="cs">
+        <div class="cs-label">Avg Math Score</div>
+        <div class="cs-value">66.6</div>
+        <div class="cs-sub">Median: 67 / 100</div>
+      </div>
+      <div class="cs">
+        <div class="cs-label">Avg Reading Score</div>
+        <div class="cs-value">69.4</div>
+        <div class="cs-sub">Median: 70 / 100</div>
+      </div>
+      <div class="cs">
+        <div class="cs-label">Avg Writing Score</div>
+        <div class="cs-value">68.4</div>
+        <div class="cs-sub">Median: 69 / 100</div>
+      </div>
+    </div>
+    <div class="cover-rule"></div>
+    <div class="cover-badges">
+      <span class="cover-badge">CEO</span>
+      <span class="cover-badge">HR Manager</span>
+      <span class="cover-badge">Project Manager</span>
+      <span class="cover-badge">Confidential</span>
+      <span class="cover-badge">Academic Year 2024</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-inner">
+    <a class="nav-link active" href="#exec">01 Executive Summary</a>
+    <a class="nav-link" href="#overview">02 Data Overview</a>
+    <a class="nav-link" href="#insights">03 Key Insights</a>
+    <a class="nav-link" href="#distributions">04 Score Distributions</a>
+    <a class="nav-link" href="#conclusions">05 Conclusions</a>
+  </div>
+</div>
+
+<!-- 01 EXECUTIVE SUMMARY -->
+<section id="exec">
+  <div class="page">
+    <div class="sec-num">01 — Executive Summary</div>
+    <h2 class="sec-title">Key Findings at a Glance</h2>
+    <p class="sec-lead">Six business-critical observations from the full student performance dataset, presented for executive decision-making.</p>
+    <div class="exec-grid">
+      <div class="ec">
+        <div class="ec-icon">📚</div>
+        <div class="ec-text"><strong>Study time is the strongest controllable performance driver.</strong> Students studying more than 10 hours per week score 3–4 points higher across all subjects versus those studying fewer than 5 hours — a clear, measurable, directly actionable gap.</div>
+      </div>
+      <div class="ec">
+        <div class="ec-icon">👨‍👩‍🎓</div>
+        <div class="ec-text"><strong>Parental education creates a 10-point performance gap.</strong> Students from Master's-degree households average 74.7 overall versus 64.3 for Some High School — the single largest performance factor identified in the dataset.</div>
+      </div>
+      <div class="ec success">
+        <div class="ec-icon">🏆</div>
+        <div class="ec-text"><strong>Ethnic Group E consistently leads all performance metrics.</strong> Group E scores highest in all three subjects (Math 73.9, Reading 73.1, Writing 72.2), despite representing only 14.03% of the student population.</div>
+      </div>
+      <div class="ec danger">
+        <div class="ec-icon">⚠️</div>
+        <div class="ec-text"><strong>Critical low-score outliers require urgent intervention.</strong> All subjects show extreme low-score clustering — Math from 0, Writing from 4, Reading from 10 — indicating students in academic crisis who need immediate support.</div>
+      </div>
+      <div class="ec">
+        <div class="ec-icon">👫</div>
+        <div class="ec-text"><strong>Gender is near-equal; performance differs by subject.</strong> Female students (15,424) lead Reading and Writing; males (15,217) hold a modest advantage in Mathematics — pointing to subject-specific support strategies.</div>
+      </div>
+      <div class="ec warn">
+        <div class="ec-icon">🏠</div>
+        <div class="ec-text"><strong>Household structure has a measurable but secondary effect.</strong> Only children and first-born students consistently score 1–2 points higher — statistically consistent, though not a primary performance driver.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 DATA OVERVIEW -->
+<section id="overview">
+  <div class="page">
+    <div class="sec-num">02 — Data Overview</div>
+    <h2 class="sec-title">Cohort Profile</h2>
+    <p class="sec-lead">A summary of the 30,641-student dataset covering gender, ethnicity, and subject performance baselines.</p>
+
+    <div class="ov-grid">
+      <div class="ov">
+        <div class="ov-label">Total Cohort</div>
+        <div class="ov-num">30,641</div>
+        <div class="ov-sub">Students across all demographic groups and educational backgrounds</div>
+      </div>
+      <div class="ov">
+        <div class="ov-label">Gender Split</div>
+        <div class="ov-num">50.3%</div>
+        <div class="ov-sub">Female &nbsp;·&nbsp; 49.7% Male — near-equal distribution</div>
+        <div class="g-bars">
+          <div class="g-row">
+            <span class="g-lbl">Female</span>
+            <div class="g-bg"><div class="g-fill" style="width:50.3%;background:#1D4ED8"></div></div>
+            <span class="g-val">15,424</span>
+          </div>
+          <div class="g-row">
+            <span class="g-lbl">Male</span>
+            <div class="g-bg"><div class="g-fill" style="width:49.7%;background:#94A3B8"></div></div>
+            <span class="g-val">15,217</span>
+          </div>
+        </div>
+      </div>
+      <div class="ov">
+        <div class="ov-label">Largest Ethnic Group</div>
+        <div class="ov-num">31.98%</div>
+        <div class="ov-sub">Group C (9,212 students). Group A is smallest at 7.70% (2,219 students)</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-label">Ethnic Group Breakdown</div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Students</th>
+            <th>% of Cohort</th>
+            <th style="width:220px">Distribution</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="eth-badge" style="background:#1D4ED8"></span>Group A</td>
+            <td class="mono">2,219</td>
+            <td class="mono">7.70%</td>
+            <td><div class="eth-bar-wrap"><div class="eth-bar-bg"><div class="eth-bar-fill" style="width:24%;background:#1D4ED8"></div></div><span class="eth-pct">7.70%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="eth-badge" style="background:#0891B2"></span>Group B</td>
+            <td class="mono">5,826</td>
+            <td class="mono">20.23%</td>
+            <td><div class="eth-bar-wrap"><div class="eth-bar-bg"><div class="eth-bar-fill" style="width:63%;background:#0891B2"></div></div><span class="eth-pct">20.23%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="eth-badge" style="background:#059669"></span>Group C</td>
+            <td class="mono">9,212</td>
+            <td class="mono">31.98%</td>
+            <td><div class="eth-bar-wrap"><div class="eth-bar-bg"><div class="eth-bar-fill" style="width:100%;background:#059669"></div></div><span class="eth-pct">31.98%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="eth-badge" style="background:#D97706"></span>Group D</td>
+            <td class="mono">7,503</td>
+            <td class="mono">26.05%</td>
+            <td><div class="eth-bar-wrap"><div class="eth-bar-bg"><div class="eth-bar-fill" style="width:81%;background:#D97706"></div></div><span class="eth-pct">26.05%</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="eth-badge" style="background:#7C3AED"></span>Group E</td>
+            <td class="mono">4,041</td>
+            <td class="mono">14.03%</td>
+            <td><div class="eth-bar-wrap"><div class="eth-bar-bg"><div class="eth-bar-fill" style="width:44%;background:#7C3AED"></div></div><span class="eth-pct">14.03%</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Subject Performance Baseline</div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th style="text-align:center">Avg Score</th>
+            <th style="text-align:center">Median</th>
+            <th style="text-align:center">Q1</th>
+            <th style="text-align:center">Q3</th>
+            <th style="text-align:center">IQR</th>
+            <th style="text-align:center">Low Outliers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mathematics</td>
+            <td class="num">66.6</td>
+            <td class="num">67</td>
+            <td class="num">57</td>
+            <td class="num">77</td>
+            <td class="num">20</td>
+            <td class="danger">From 0</td>
+          </tr>
+          <tr>
+            <td>Reading</td>
+            <td class="num">69.4</td>
+            <td class="num">70</td>
+            <td class="num">59</td>
+            <td class="num">80</td>
+            <td class="num">21</td>
+            <td class="danger">From 10</td>
+          </tr>
+          <tr>
+            <td>Writing</td>
+            <td class="num">68.4</td>
+            <td class="num">69</td>
+            <td class="num">58</td>
+            <td class="num">79</td>
+            <td class="num">21</td>
+            <td class="danger">From 4</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 03 KEY INSIGHTS -->
+<section id="insights">
+  <div class="page">
+    <div class="sec-num">03 — Key Insights</div>
+    <h2 class="sec-title">Performance Factor Analysis</h2>
+    <p class="sec-lead">Five analytical lenses examining the factors that drive and suppress student academic performance.</p>
+
+    <!-- A. Study Behaviour -->
+    <div class="ib">
+      <div class="ib-head">
+        <div class="ib-letter">A</div>
+        <div>
+          <div class="ib-title">Study Behaviour Impact</div>
+          <div class="ib-sub">How weekly study hours correlate with performance across all three subjects</div>
+        </div>
+      </div>
+      <div class="ib-grid">
+        <div class="hm-wrap">
+          <div class="hm-title">Weekly Study Hours vs Scores</div>
+          <table class="hm-table" id="hmStudy"></table>
+          <div class="hm-note">Darker blue = higher score. Hover any cell to highlight.</div>
+        </div>
+        <div class="findings">
+          <div class="finding success">
+            <div class="fh">Consistent positive correlation confirmed</div>
+            <div class="fb">Students studying &gt;10 hrs/week score 69/70/70 in Math, Reading, and Writing — 4–5 points above the &lt;5 hrs group (65/68/67). The relationship is linear and reliable across all subjects.</div>
+          </div>
+          <div class="finding neutral">
+            <div class="fh">Mid-range study produces mid-range results</div>
+            <div class="fb">The 5–10 hour group (67/70/69) lands precisely between the two extremes — confirming a predictable dose-response between time invested and academic output.</div>
+          </div>
+          <div class="finding warn">
+            <div class="fh">Highest-ROI intervention available</div>
+            <div class="fb">Unlike parental education or family structure, study behaviour is within the student's direct control. Structured study habit programmes represent the highest-return academic intervention available.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. Parent Education -->
+    <div class="ib">
+      <div class="ib-head">
+        <div class="ib-letter">B</div>
+        <div>
+          <div class="ib-title">Parent Education Impact</div>
+          <div class="ib-sub">How parental education level relates to student academic outcomes across all subjects</div>
+        </div>
+      </div>
+      <div class="ib-grid">
+        <div class="hm-wrap">
+          <div class="hm-title">Parent Education Level vs Scores</div>
+          <table class="hm-table" id="hmEduc"></table>
+          <div class="hm-note">Master's = highest. Some High School = lowest across all subjects.</div>
+        </div>
+        <div class="findings">
+          <div class="finding success">
+            <div class="fh">Master's degree parents: highest student performance</div>
+            <div class="fb">Students from Master's-educated households score Math 72, Reading 76, Writing 76 — a 10-point gap above Some High School (63/66/64) that persists across every subject.</div>
+          </div>
+          <div class="finding neutral">
+            <div class="fh">Each education tier shows a consistent step-up</div>
+            <div class="fb">Progression from Some High School (avg 64.3) → Bachelor's (72.0) → Master's (74.7) is monotonic and consistent — parental education creates a compounding generational advantage.</div>
+          </div>
+          <div class="finding warn">
+            <div class="fh">Associate's degree outperforms Some College</div>
+            <div class="fb">Interestingly, students from Associate's degree households (68/71/70) outperform Some College households (66/69/69) — suggesting credential completion matters more than years of study.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- C. Marital Status -->
+    <div class="ib">
+      <div class="ib-head">
+        <div class="ib-letter">C</div>
+        <div>
+          <div class="ib-title">Parent Marital Status Impact</div>
+          <div class="ib-sub">How family structure relates to student performance across all three subjects</div>
+        </div>
+      </div>
+      <div class="ib-grid">
+        <div class="hm-wrap">
+          <div class="hm-title">Marital Status vs Scores</div>
+          <table class="hm-table" id="hmMarital"></table>
+          <div class="hm-note">Differences are modest — single-parent children show lowest Math (66).</div>
+        </div>
+        <div class="findings">
+          <div class="finding neutral">
+            <div class="fh">Divorced and widowed: marginally higher outcomes</div>
+            <div class="fb">Students from divorced (67/70/69) and widowed (67/70/69) households slightly outperform children from married (67/69/68) and single (66/69/68) homes — a consistent but modest finding.</div>
+          </div>
+          <div class="finding warn">
+            <div class="fh">Single-parent children: lowest Math score</div>
+            <div class="fb">Children from single-parent homes show the lowest Math score in this category (66). While the difference is small, this group may benefit from targeted academic and social support programmes.</div>
+          </div>
+          <div class="finding neutral">
+            <div class="fh">Not a dominant predictor</div>
+            <div class="fb">The range across all marital status groups spans only 1 point in Math and 1–2 points in Reading/Writing. Study habits and parental education level are far more powerful performance drivers.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D. Household Structure -->
+    <div class="ib">
+      <div class="ib-head">
+        <div class="ib-letter">D</div>
+        <div>
+          <div class="ib-title">Household Structure Impact</div>
+          <div class="ib-sub">How sibling count and birth order affect academic performance across all subjects</div>
+        </div>
+      </div>
+      <div class="ib-grid">
+        <div class="hm-wrap">
+          <div class="hm-title">Sibling Count vs Scores</div>
+          <table class="hm-table" id="hmSiblings"></table>
+          <div class="hm-note">0 siblings = highest scores. Performance remains stable across all counts.</div>
+        </div>
+        <div class="findings">
+          <div class="finding neutral">
+            <div class="fh">Only children score highest across all subjects</div>
+            <div class="fb">Students with 0 siblings score Math 67, Reading 70, Writing 69 — marginally above all other sibling groups, which cluster closely around 66–67 for Math and 68–69 for Reading and Writing.</div>
+          </div>
+          <div class="finding neutral">
+            <div class="fh">Family size impact is present but secondary</div>
+            <div class="fb">Performance remains surprisingly stable across 1–7 siblings. Study time and parental education are far more powerful predictors than household size alone.</div>
+          </div>
+          <div class="finding success">
+            <div class="fh">First-born advantage is consistent across all subjects</div>
+            <div class="fb">First children score 67/70/69 vs 66/69/68 for non-first children — a uniform 1-point edge across every subject, likely reflecting greater parental attention in early development years.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- E. First Child -->
+    <div class="ib">
+      <div class="ib-head">
+        <div class="ib-letter">E</div>
+        <div>
+          <div class="ib-title">First Child Status</div>
+          <div class="ib-sub">Direct comparison between first-born and non-first-born student performance</div>
+        </div>
+      </div>
+      <div class="ib-grid">
+        <div class="hm-wrap">
+          <div class="hm-title">First Child Status vs Scores</div>
+          <table class="hm-table" id="hmFirstChild"></table>
+          <div class="hm-note">First children score 1 point higher across all three subjects.</div>
+          <div class="fc-grid">
+            <div class="fc-box">
+              <div class="fc-box-label">First Child</div>
+              <div class="fc-box-val" style="color:var(--success)">68.7</div>
+              <div class="fc-box-sub">Avg overall · Math 67 · Read 70 · Write 69</div>
+            </div>
+            <div class="fc-box">
+              <div class="fc-box-label">Not First Child</div>
+              <div class="fc-box-val" style="color:#F59E0B">67.7</div>
+              <div class="fc-box-sub">Avg overall · Math 66 · Read 69 · Write 68</div>
+            </div>
+          </div>
+        </div>
+        <div class="findings">
+          <div class="finding neutral">
+            <div class="fh">Consistent 1-point advantage for first-born students</div>
+            <div class="fb">The gap is small but uniform across all three subjects — suggesting this is a real, if modest, effect rather than statistical noise. First-born students receive more individual parental attention on average.</div>
+          </div>
+          <div class="finding neutral">
+            <div class="fh">Birth order is not a policy-actionable variable</div>
+            <div class="fb">Unlike study hours or parental education, birth order cannot be changed by institutional intervention. It is useful for student profiling and understanding baseline expectations, not for designing programmes.</div>
+          </div>
+          <div class="finding success">
+            <div class="fh">Useful as a risk stratification signal</div>
+            <div class="fb">Non-first-born students in households with low parental education and low study hours represent a compounded risk profile. First child status can be one variable in a multi-factor at-risk identification framework.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 SCORE DISTRIBUTIONS -->
+<section id="distributions">
+  <div class="page">
+    <div class="sec-num">04 — Score Distributions</div>
+    <h2 class="sec-title">Performance Distribution Analysis</h2>
+    <p class="sec-lead">Score spread, median performance, and outlier patterns across Mathematics, Reading, and Writing — from your box plot analysis.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+      <div class="bplot-section">
+        <div class="card-label" style="margin-bottom:18px">Box Plot Summary — All Three Subjects</div>
+        <div id="bplotSection"></div>
+        <div style="display:flex;gap:18px;margin-top:16px;padding-top:12px;
+          border-top:1px solid var(--border);flex-wrap:wrap">
+          <span style="font-size:9px;color:var(--muted)">▭ &nbsp;IQR Box (Q1 – Q3)</span>
+          <span style="font-size:9px;color:var(--muted)">| &nbsp;Median line</span>
+          <span style="font-size:9px;color:var(--muted)">○ &nbsp;Low-end outliers</span>
+          <span style="font-size:9px;color:var(--muted)">─ ─ &nbsp;Full range whiskers</span>
+        </div>
+      </div>
+
+      <div class="findings">
+        <div style="font-size:9px;font-weight:700;letter-spacing:1px;
+          text-transform:uppercase;color:var(--muted);margin-bottom:14px">Distribution Findings</div>
+        <div class="finding success">
+          <div class="fh">Reading leads — Writing close behind</div>
+          <div class="fb">Reading has the highest median (70) and Q3 (80). Writing median (69) and Math median (67) follow. Reading and Writing both exceed Math across the full distribution — consistent across all demographic segments.</div>
+        </div>
+        <div class="finding danger">
+          <div class="fh">Low-end outliers represent a crisis population</div>
+          <div class="fb">Math scores reach as low as 0, Writing as low as 4, Reading as low as 10. These extreme scores are masked by cohort averages and represent students requiring urgent, individualised academic intervention — not captured in headline statistics.</div>
+        </div>
+        <div class="finding neutral">
+          <div class="fh">Central 50% spans a 20-point band</div>
+          <div class="fb">All subjects show an IQR of ~20–21 points. This consistent spread indicates structured interventions targeting bottom-quartile students could materially shift cohort-level outcomes within a single academic year.</div>
+        </div>
+        <div class="finding warn">
+          <div class="fh">Mathematics has the widest vulnerability</div>
+          <div class="fb">Math has the lowest median (67), lowest Q1 (57), and outliers reaching 0 — making it the subject with the greatest concentration of underperformance and the highest priority for targeted support.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="card">
+      <div class="card-label">Full Distribution Statistics</div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th style="text-align:center">Min Outlier</th>
+            <th style="text-align:center">Q1</th>
+            <th style="text-align:center">Median</th>
+            <th style="text-align:center">Mean</th>
+            <th style="text-align:center">Q3</th>
+            <th style="text-align:center">Max</th>
+            <th style="text-align:center">IQR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Mathematics</td>
+            <td class="danger">0</td>
+            <td class="num">57</td>
+            <td class="num" style="color:#1D4ED8">67</td>
+            <td class="num">66.6</td>
+            <td class="num">77</td>
+            <td class="num">100</td>
+            <td class="num">20</td>
+          </tr>
+          <tr>
+            <td>Reading</td>
+            <td class="danger">10</td>
+            <td class="num">59</td>
+            <td class="num" style="color:#0891B2">70</td>
+            <td class="num">69.4</td>
+            <td class="num">80</td>
+            <td class="num">100</td>
+            <td class="num">21</td>
+          </tr>
+          <tr>
+            <td>Writing</td>
+            <td class="danger">4</td>
+            <td class="num">58</td>
+            <td class="num" style="color:#7C3AED">69</td>
+            <td class="num">68.4</td>
+            <td class="num">79</td>
+            <td class="num">100</td>
+            <td class="num">21</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 05 CONCLUSIONS -->
+<section id="conclusions">
+  <div class="page">
+    <div class="sec-num">05 — Strategic Conclusions</div>
+    <h2 class="sec-title">Executive Recommendations</h2>
+    <p class="sec-lead">Eight actionable, executive-grade conclusions ordered by strategic priority and intervention potential.</p>
+    <div class="final-grid">
+      <div class="fi">
+        <div class="fi-tag perf">Performance</div>
+        <div class="fi-num">01</div>
+        <div class="fi-text">Study time consistently shows the <strong>strongest controllable correlation with performance</strong>. A 5-hour weekly increase yields a 3–4 point improvement per subject. Study habit programmes are the highest-ROI intervention available to this institution.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag social">Education</div>
+        <div class="fi-num">02</div>
+        <div class="fi-text">Parental education creates a <strong>10-point inherited performance advantage</strong>. Students from Master's households average 74.7 versus 64.3 for Some High School — the largest single gap. Parental engagement and literacy programmes may partially bridge this divide.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag perf">Performance</div>
+        <div class="fi-num">03</div>
+        <div class="fi-text">Mathematics lags behind Reading and Writing <strong>across all demographic groups</strong>. With a median of 67 (vs 70 for Reading) and the deepest outlier pool starting from 0, a dedicated Math support curriculum is the most urgent subject-level intervention required.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag equity">Equity</div>
+        <div class="fi-num">04</div>
+        <div class="fi-text">Ethnic Group E <strong>consistently outperforms all groups</strong> (Math 73.9, Reading 73.1, Writing 72.2) despite comprising only 14.03% of students. Group C, the largest at 31.98%, scores ~8 points lower — an equity gap that warrants structured investigation.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag risk">At-Risk</div>
+        <div class="fi-num">05</div>
+        <div class="fi-text">Extreme low-score outliers (Math from 0, Writing from 4, Reading from 10) signal a <strong>population in academic crisis</strong> that is hidden within cohort averages. Identification and rapid intervention for this cohort is the most urgent operational priority.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag social">Social</div>
+        <div class="fi-num">06</div>
+        <div class="fi-text">Gender performance gaps are <strong>subject-specific, not universal</strong>: females lead Reading (+6.6 pts) and Writing (+8.6 pts); males lead Math (+5.3 pts). Gender-targeted subject support will outperform broad-based gender equity programmes.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag equity">Equity</div>
+        <div class="fi-num">07</div>
+        <div class="fi-text">Household structure — sibling count and birth order — has a <strong>statistically consistent but secondary effect</strong>. Only children and first-born students score 1–2 points higher. Useful for student profiling, but not a basis for primary policy design.</div>
+      </div>
+      <div class="fi">
+        <div class="fi-tag perf">Performance</div>
+        <div class="fi-num">08</div>
+        <div class="fi-text">The 20-point IQR across all subjects signals <strong>significant opportunity in the bottom quartile</strong>. Structured study and early-intervention programmes targeting students below Q1 (scores under 57–59) could materially shift cohort averages within a single academic year.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="report-footer">
+  <div class="footer-brand">Student Performance Analysis Report</div>
+  <div>30,641 students &nbsp;·&nbsp; All values from dataset analysis &nbsp;·&nbsp; Academic Year 2024</div>
+  <div>Confidential — For Executive Use Only</div>
+</div>
+
+<script>
+// ── All data from your screenshots ──
+const DATA = {
+  study:{rows:[
+    {label:'< 5 hrs',  math:65, reading:68, writing:67},
+    {label:'5–10 hrs', math:67, reading:70, writing:69},
+    {label:'> 10 hrs', math:69, reading:70, writing:70}
+  ]},
+  educ:{rows:[
+    {label:'Some HS',      math:63, reading:66, writing:64},
+    {label:'High School',  math:64, reading:67, writing:65},
+    {label:"Associate's",  math:68, reading:71, writing:70},
+    {label:'Some College', math:66, reading:69, writing:69},
+    {label:"Bachelor's",   math:70, reading:73, writing:73},
+    {label:"Master's",     math:72, reading:76, writing:76}
+  ]},
+  marital:{rows:[
+    {label:'Divorced', math:67, reading:70, writing:69},
+    {label:'Married',  math:67, reading:69, writing:68},
+    {label:'Single',   math:66, reading:69, writing:68},
+    {label:'Widowed',  math:67, reading:70, writing:69}
+  ]},
+  siblings:{rows:[
+    {label:'0 siblings', math:67, reading:70, writing:69},
+    {label:'1 sibling',  math:66, reading:69, writing:68},
+    {label:'2 siblings', math:67, reading:69, writing:69},
+    {label:'3 siblings', math:67, reading:69, writing:69},
+    {label:'4 siblings', math:66, reading:69, writing:68},
+    {label:'5 siblings', math:67, reading:69, writing:68},
+    {label:'6 siblings', math:66, reading:69, writing:68},
+    {label:'7 siblings', math:68, reading:70, writing:69}
+  ]},
+  firstChild:{rows:[
+    {label:'First Child',     math:67, reading:70, writing:69},
+    {label:'Not First Child', math:66, reading:69, writing:68}
+  ]},
+  boxplot:[
+    {label:'Mathematics', color:'#1D4ED8',
+      q1:57, med:67, q3:77, outs:[0,2,4,6,8,10,12,14,16,18]},
+    {label:'Reading',     color:'#0891B2',
+      q1:59, med:70, q3:80, outs:[10,12,14,16,18]},
+    {label:'Writing',     color:'#7C3AED',
+      q1:58, med:69, q3:79, outs:[4,6,8,10,12,14,16]}
+  ]
+};
+
+// ── Heatmap color (blue gradient) ──
+function hmBg(v, mn, mx){
+  const t = (v - mn) / ((mx - mn) || 1);
+  return `rgb(${Math.round(239-t*180)},${Math.round(246-t*100)},${Math.round(255-t*20)})`;
+}
+
+function buildHeatmap(tableId, rows){
+  const all = rows.flatMap(r => [r.math, r.reading, r.writing]);
+  const mn = Math.min(...all), mx = Math.max(...all);
+  let h = `<thead><tr><th></th><th>Math</th><th>Reading</th><th>Writing</th></tr></thead><tbody>`;
+  rows.forEach(r => {
+    const td = v => {
+      const bg = hmBg(v, mn, mx);
+      return `<td style="background:${bg};color:#1E293B;border:1px solid rgba(0,0,0,0.05)" title="Score: ${v}">${v}</td>`;
+    };
+    h += `<tr><td>${r.label}</td>${td(r.math)}${td(r.reading)}${td(r.writing)}</tr>`;
+  });
+  document.getElementById(tableId).innerHTML = h + '</tbody>';
+}
+
+// ── Box Plots — pure SVG, zero Chart.js ──
+function buildBoxPlots(){
+  const wrap = document.getElementById('bplotSection');
+  DATA.boxplot.forEach(s => {
+    const W = 460, H = 46, PAD = 22, AW = W - PAD * 2;
+    const px = v => PAD + (v / 100) * AW;
+    const circles = s.outs.map(v =>
+      `<circle cx="${px(v)}" cy="${H/2}" r="2.8" fill="none" stroke="${s.color}" stroke-width="1.2" opacity=".5"/>`
+    ).join('');
+    const svg = `<svg width="100%" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <line x1="${px(0)}" y1="${H/2}" x2="${px(s.q1)}" y2="${H/2}" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <line x1="${px(s.q3)}" y1="${H/2}" x2="${px(100)}" y2="${H/2}" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3,2"/>
+      <line x1="${px(0)}" y1="${H*.28}" x2="${px(0)}" y2="${H*.72}" stroke="#CBD5E1" stroke-width="1.3"/>
+      <line x1="${px(100)}" y1="${H*.28}" x2="${px(100)}" y2="${H*.72}" stroke="#CBD5E1" stroke-width="1.3"/>
+      <rect x="${px(s.q1)}" y="${H*.1}" width="${px(s.q3)-px(s.q1)}" height="${H*.8}"
+        fill="${s.color}14" stroke="${s.color}" stroke-width="1.8" rx="4"/>
+      <line x1="${px(s.med)}" y1="${H*.1}" x2="${px(s.med)}" y2="${H*.9}" stroke="${s.color}" stroke-width="2.5"/>
+      ${circles}
+      <text x="${px(s.q1)}" y="${H}" font-size="8.5" fill="#94A3B8" text-anchor="middle" font-family="Inter">Q1:${s.q1}</text>
+      <text x="${px(s.med)}" y="9" font-size="8.5" fill="${s.color}" text-anchor="middle" font-family="Inter" font-weight="600">Median:${s.med}</text>
+      <text x="${px(s.q3)}" y="${H}" font-size="8.5" fill="#94A3B8" text-anchor="middle" font-family="Inter">Q3:${s.q3}</text>
+      <text x="${px(100)+4}" y="${H/2+3}" font-size="8" fill="#94A3B8" font-family="Inter">100</text>
+    </svg>`;
+    wrap.innerHTML += `<div class="bplot-row">
+      <div class="bplot-lbl">${s.label}</div>
+      <div class="bplot-svg">${svg}</div>
+    </div>`;
+  });
+}
+
+// ── Nav scroll highlight ──
+function initNav(){
+  const links = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('section[id]');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){
+        links.forEach(l => l.classList.remove('active'));
+        const lnk = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if(lnk) lnk.classList.add('active');
+      }
+    });
+  }, { threshold: 0.25, rootMargin: '-80px 0px 0px 0px' });
+  sections.forEach(s => obs.observe(s));
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  buildHeatmap('hmStudy',     DATA.study.rows);
+  buildHeatmap('hmEduc',      DATA.educ.rows);
+  buildHeatmap('hmMarital',   DATA.marital.rows);
+  buildHeatmap('hmSiblings',  DATA.siblings.rows);
+  buildHeatmap('hmFirstChild',DATA.firstChild.rows);
+  buildBoxPlots();
+  initNav();
+});
+</script>
+</body>
+</html>
