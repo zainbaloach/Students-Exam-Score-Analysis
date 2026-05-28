@@ -6,12 +6,12 @@ Student Performance Analysis Project
 
 ## Live Dashboard
 
-https://your-live-dashboard-link-here/
+https://zainbaloach.github.io/Students-Exam-Score-Analysis/
 
 Project Files
 
-* Dashboard: Dashboard.html
-* Report: Report.html
+* Dashboard: Dashboard.html https://zainbaloach.github.io/Students-Exam-Score-Analysis/
+* Report: Report.html https://zainbaloach.github.io/Students-Exam-Score-Analysis/
 
 ⸻
 
@@ -160,7 +160,7 @@ The dashboard highlights:
 
 AI tools were used to help improve dashboard design and presentation quality.
 
-https://your-live-dashboard-link-here/
+https://zainbaloach.github.io/Students-Exam-Score-Analysis/
 
 ⸻
 
